@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIFE Navigator | Financial Strategy Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .pillar-card { transition: all 0.3s ease; }
+        .pillar-card:hover { transform: translateY(-5px); }
+        .progress-bar { transition: width 0.5s ease-in-out; }
+        .step { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media print {
+            body { background: white; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900">
+
+    <div class="max-w-4xl mx-auto px-4 py-12">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-extrabold text-blue-900 mb-2">LIFE Navigator</h1>
+            <p class="text-lg text-slate-600">Build your Wealth Roadmap, one pillar at a time.</p>
+            <p class="text-sm text-slate-400 mt-1">Leverage &middot; Insurance &middot; Funds &middot; End Game</p>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="mb-8 bg-white p-4 rounded-xl shadow-sm border border-slate-200 no-print">
+            <div class="flex justify-between mb-2 text-sm font-bold uppercase tracking-widest">
+                <span id="labelEndGame" class="text-blue-800">End Game</span>
+                <span id="labelFunds" class="text-slate-400">Funds</span>
+                <span id="labelLeverage" class="text-slate-400">Leverage</span>
+                <span id="labelInsurance" class="text-slate-400">Insurance</span>
+            </div>
+            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div id="mainProgress" class="progress-bar bg-blue-600 h-full" style="width: 12%"></div>
+            </div>
+        </div>
+
+        <!-- App Body -->
+        <div id="appBody" class="bg-white rounded-2xl shadow-xl p-8 border border-slate-100 min-h-[400px] flex flex-col justify-center">
+
+            <!-- Phase 1: End Game -->
+            <div id="step1" class="step">
+                <h2 class="text-2xl font-bold mb-2 text-blue-800">Phase 1: Define Your End Game</h2>
+                <p class="text-slate-500 text-sm mb-4">We start with the finish line to give you a compass.</p>
+                <p class="text-slate-600 mb-6">What does <strong>"Winning"</strong> look like for you? This becomes the filter for every financial decision&mdash;if it doesn't point here, it's noise.</p>
+                <input type="text" id="inputEndGame" placeholder="e.g., Retire at 45, total debt freedom, start a charity..." class="w-full p-4 border-2 border-slate-200 rounded-lg focus:border-blue-500 outline-none text-lg mb-2" aria-label="Your financial end game">
+                <p id="errorEndGame" class="text-red-500 text-sm mb-4 hidden">Please describe your end game before continuing.</p>
+                <button onclick="goToStep(2)" class="w-full bg-blue-600 text-white font-bold py-4 rounded-lg hover:bg-blue-700 transition">Set My Compass</button>
+            </div>
+
+            <!-- Phase 2a: Funds Audit -->
+            <div id="step2" class="step hidden">
+                <h2 class="text-2xl font-bold mb-2 text-green-700">Phase 2: Audit Your Funds (Ownership)</h2>
+                <p class="text-slate-500 text-sm mb-4">Separating what you OWN from what you ACCESS.</p>
+                <p class="text-slate-600 mb-6">What do you <strong>own outright</strong>? This includes cash savings, paid-off assets, and equity. These are the foundation of your bridge.</p>
+                <label class="block mb-2 font-medium text-slate-700">Estimated Liquid Savings / Equity ($)</label>
+                <input type="number" id="inputFunds" placeholder="e.g., 50000" min="0" class="w-full p-4 border-2 border-slate-200 rounded-lg focus:border-green-500 outline-none text-lg mb-2" aria-label="Your total funds">
+                <p id="errorFunds" class="text-red-500 text-sm mb-4 hidden">Please enter an amount (use 0 if none).</p>
+                <button onclick="goToStep(3)" class="w-full bg-green-600 text-white font-bold py-4 rounded-lg hover:bg-green-700 transition">Confirm Ownership</button>
+            </div>
+
+            <!-- Phase 2b: Leverage Audit -->
+            <div id="step3" class="step hidden">
+                <h2 class="text-2xl font-bold mb-2 text-purple-700">Phase 3: Map Your Leverage (Access)</h2>
+                <p class="text-slate-500 text-sm mb-4">Capital or power you access to multiply results.</p>
+                <p class="text-slate-600 mb-6">What do you <strong>access</strong> but don't own? Mortgages, business loans, lines of credit, OPM (Other People's Money), and technology leverage all go here.</p>
+                <label class="block mb-2 font-medium text-slate-700">Estimated Managed Debt / Leverage ($)</label>
+                <input type="number" id="inputLeverage" placeholder="e.g., 250000" min="0" class="w-full p-4 border-2 border-slate-200 rounded-lg focus:border-purple-500 outline-none text-lg mb-2" aria-label="Your total leverage">
+                <p id="errorLeverage" class="text-red-500 text-sm mb-4 hidden">Please enter an amount (use 0 if none).</p>
+                <button onclick="goToStep(4)" class="w-full bg-purple-600 text-white font-bold py-4 rounded-lg hover:bg-purple-700 transition">Set Velocity</button>
+            </div>
+
+            <!-- Phase 3: Insurance Stress-Test -->
+            <div id="step4" class="step hidden">
+                <h2 class="text-2xl font-bold mb-2 text-red-700">Phase 4: Stress-Test Your Insurance Shield</h2>
+                <p class="text-slate-500 text-sm mb-4">Before building higher, we check the safety net.</p>
+                <p class="text-slate-600 mb-6">If your primary income or key asset <strong>disappeared tomorrow</strong>, what's the plan? Check what protections you currently have in place.</p>
+                <div class="space-y-3 mb-6">
+                    <label class="flex items-center p-4 border-2 border-slate-100 rounded-lg cursor-pointer hover:bg-slate-50 transition">
+                        <input type="checkbox" id="checkHealth" class="w-5 h-5 mr-3 accent-red-600">
+                        <div>
+                            <span class="font-medium">Health &amp; Life Coverage</span>
+                            <p class="text-slate-400 text-sm">Medical, life insurance, disability</p>
+                        </div>
+                    </label>
+                    <label class="flex items-center p-4 border-2 border-slate-100 rounded-lg cursor-pointer hover:bg-slate-50 transition">
+                        <input type="checkbox" id="checkAssets" class="w-5 h-5 mr-3 accent-red-600">
+                        <div>
+                            <span class="font-medium">Asset &amp; Income Protection</span>
+                            <p class="text-slate-400 text-sm">Property, umbrella, business interruption</p>
+                        </div>
+                    </label>
+                    <label class="flex items-center p-4 border-2 border-slate-100 rounded-lg cursor-pointer hover:bg-slate-50 transition">
+                        <input type="checkbox" id="checkEmergency" class="w-5 h-5 mr-3 accent-red-600">
+                        <div>
+                            <span class="font-medium">Emergency Fund (3-6 months)</span>
+                            <p class="text-slate-400 text-sm">Liquid cash reserve for unexpected events</p>
+                        </div>
+                    </label>
+                </div>
+                <button onclick="generateBrief()" class="w-full bg-red-600 text-white font-bold py-4 rounded-lg hover:bg-red-700 transition">Generate My Advisor Brief</button>
+            </div>
+
+            <!-- Result: Financial Advisor Brief -->
+            <div id="stepResult" class="step hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-blue-900">Your Financial Advisor Brief</h2>
+                    <button onclick="window.print()" class="no-print text-sm bg-slate-100 px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-200 transition">Print / Save PDF</button>
+                </div>
+                <p class="text-slate-500 text-sm mb-6">Take this one-page strategic summary to your financial advisor for specific, professional advice.</p>
+
+                <!-- LIFE Dashboard -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <div class="pillar-card p-5 bg-blue-50 border border-blue-200 rounded-xl">
+                        <h3 class="font-bold text-blue-800 text-xs uppercase tracking-widest mb-1">E &mdash; End Game</h3>
+                        <p id="resEndGame" class="text-lg font-semibold text-blue-900">--</p>
+                        <p class="text-blue-600 text-sm mt-2" id="questionEndGame"></p>
+                    </div>
+                    <div class="pillar-card p-5 bg-green-50 border border-green-200 rounded-xl">
+                        <h3 class="font-bold text-green-800 text-xs uppercase tracking-widest mb-1">F &mdash; Funds (Ownership)</h3>
+                        <p id="resFunds" class="text-lg font-semibold text-green-900">--</p>
+                        <p id="statusFunds" class="text-sm mt-1"></p>
+                        <p class="text-green-600 text-sm mt-2" id="questionFunds"></p>
+                    </div>
+                    <div class="pillar-card p-5 bg-purple-50 border border-purple-200 rounded-xl">
+                        <h3 class="font-bold text-purple-800 text-xs uppercase tracking-widest mb-1">L &mdash; Leverage (Access)</h3>
+                        <p id="resLeverage" class="text-lg font-semibold text-purple-900">--</p>
+                        <p id="statusLeverage" class="text-sm mt-1"></p>
+                        <p class="text-purple-600 text-sm mt-2" id="questionLeverage"></p>
+                    </div>
+                    <div id="resInsuranceCard" class="pillar-card p-5 rounded-xl">
+                        <h3 class="font-bold text-xs uppercase tracking-widest mb-1">I &mdash; Insurance (Shield)</h3>
+                        <p id="resInsurance" class="text-lg font-semibold">--</p>
+                        <p id="statusInsurance" class="text-sm mt-1"></p>
+                        <p class="text-sm mt-2" id="questionInsurance"></p>
+                    </div>
+                </div>
+
+                <!-- Leverage-to-Funds Ratio Insight -->
+                <div id="ratioInsight" class="mb-6 p-5 rounded-xl border"></div>
+
+                <!-- Strategic Advisor Checklist -->
+                <div class="bg-slate-900 text-white p-6 rounded-xl mb-6">
+                    <h3 class="font-bold mb-4 border-b border-slate-700 pb-2 text-sm uppercase tracking-widest">Strategic Advisor Checklist</h3>
+                    <ul id="advisorChecklist" class="space-y-3 text-sm text-slate-300"></ul>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-3 no-print">
+                    <button onclick="window.print()" class="flex-1 bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition">Print / Save as PDF</button>
+                    <button onclick="location.reload()" class="flex-1 bg-slate-100 text-slate-600 font-bold py-3 rounded-lg hover:bg-slate-200 transition border border-slate-300">Start Over</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center mt-8 text-slate-400 text-xs no-print">
+            <p>LIFE Navigator &mdash; A clarity engine, not financial advice. Always consult a qualified professional.</p>
+        </footer>
+    </div>
+
+    <script>
+        const stepLabels = {
+            1: { label: 'labelEndGame', color: 'text-blue-800' },
+            2: { label: 'labelFunds', color: 'text-green-700' },
+            3: { label: 'labelLeverage', color: 'text-purple-700' },
+            4: { label: 'labelInsurance', color: 'text-red-700' },
+        };
+
+        function goToStep(step) {
+            // Validation
+            if (step === 2) {
+                const val = document.getElementById('inputEndGame').value.trim();
+                if (!val) {
+                    document.getElementById('errorEndGame').classList.remove('hidden');
+                    document.getElementById('inputEndGame').focus();
+                    return;
+                }
+                document.getElementById('errorEndGame').classList.add('hidden');
+            }
+            if (step === 3) {
+                const val = document.getElementById('inputFunds').value;
+                if (val === '') {
+                    document.getElementById('errorFunds').classList.remove('hidden');
+                    document.getElementById('inputFunds').focus();
+                    return;
+                }
+                document.getElementById('errorFunds').classList.add('hidden');
+            }
+            if (step === 4) {
+                const val = document.getElementById('inputLeverage').value;
+                if (val === '') {
+                    document.getElementById('errorLeverage').classList.remove('hidden');
+                    document.getElementById('inputLeverage').focus();
+                    return;
+                }
+                document.getElementById('errorLeverage').classList.add('hidden');
+            }
+
+            // Show step
+            document.querySelectorAll('.step').forEach(s => s.classList.add('hidden'));
+            document.getElementById('step' + step).classList.remove('hidden');
+
+            // Update progress
+            const progressPct = (step / 5) * 100;
+            document.getElementById('mainProgress').style.width = progressPct + '%';
+
+            // Update step labels
+            for (const [s, info] of Object.entries(stepLabels)) {
+                const el = document.getElementById(info.label);
+                if (parseInt(s) < step) {
+                    el.className = 'text-slate-400 line-through';
+                } else if (parseInt(s) === step) {
+                    el.className = info.color + ' font-bold';
+                } else {
+                    el.className = 'text-slate-400';
+                }
+            }
+        }
+
+        function generateBrief() {
+            const endGame = document.getElementById('inputEndGame').value.trim();
+            const funds = parseFloat(document.getElementById('inputFunds').value) || 0;
+            const leverage = parseFloat(document.getElementById('inputLeverage').value) || 0;
+            const hasHealth = document.getElementById('checkHealth').checked;
+            const hasAssets = document.getElementById('checkAssets').checked;
+            const hasEmergency = document.getElementById('checkEmergency').checked;
+            const insuranceCount = [hasHealth, hasAssets, hasEmergency].filter(Boolean).length;
+
+            // End Game
+            document.getElementById('resEndGame').innerText = endGame || 'Not Specified';
+            document.getElementById('questionEndGame').innerText =
+                '"Is my current roadmap mathematically sound for this timeline?"';
+
+            // Funds
+            document.getElementById('resFunds').innerText = '$' + funds.toLocaleString();
+            const fundsStatus = funds >= 100000 ? 'Strong' : funds >= 25000 ? 'Moderate' : 'Building';
+            document.getElementById('statusFunds').innerText = 'Status: ' + fundsStatus;
+            document.getElementById('statusFunds').className =
+                'text-sm mt-1 font-medium ' + (funds >= 100000 ? 'text-green-700' : funds >= 25000 ? 'text-yellow-700' : 'text-red-600');
+            document.getElementById('questionFunds').innerText =
+                '"How should I rebalance my ownership to reach my End Game?"';
+
+            // Leverage
+            document.getElementById('resLeverage').innerText = '$' + leverage.toLocaleString();
+            const leverageStatus = leverage > 500000 ? 'High' : leverage > 100000 ? 'Moderate' : 'Low';
+            document.getElementById('statusLeverage').innerText = 'Status: ' + leverageStatus;
+            document.getElementById('statusLeverage').className =
+                'text-sm mt-1 font-medium ' + (leverage > 500000 ? 'text-red-600' : leverage > 100000 ? 'text-yellow-700' : 'text-green-700');
+            document.getElementById('questionLeverage').innerText =
+                '"How do I optimize the interest rate and velocity of this debt?"';
+
+            // Insurance
+            const insCard = document.getElementById('resInsuranceCard');
+            const insLabel = document.getElementById('resInsurance');
+            const insStatus = document.getElementById('statusInsurance');
+            const insQuestion = document.getElementById('questionInsurance');
+
+            if (insuranceCount === 3) {
+                insLabel.innerText = 'Solid Shield';
+                insStatus.innerText = 'All key protections in place';
+                insStatus.className = 'text-sm mt-1 font-medium text-green-700';
+                insCard.className = 'pillar-card p-5 bg-green-50 border border-green-200 rounded-xl';
+                insQuestion.className = 'text-green-600 text-sm mt-2';
+                insQuestion.innerText = '"Are my coverage amounts adequate for my current net worth?"';
+            } else if (insuranceCount >= 1) {
+                insLabel.innerText = 'Partial Coverage';
+                insStatus.innerText = insuranceCount + ' of 3 protections active';
+                insStatus.className = 'text-sm mt-1 font-medium text-yellow-700';
+                insCard.className = 'pillar-card p-5 bg-yellow-50 border border-yellow-200 rounded-xl';
+                insQuestion.className = 'text-yellow-700 text-sm mt-2';
+                insQuestion.innerText = '"What specific policies do I need to close these gaps?"';
+            } else {
+                insLabel.innerText = 'Reset Risk Detected';
+                insStatus.innerText = 'No protections in place';
+                insStatus.className = 'text-sm mt-1 font-medium text-red-600';
+                insCard.className = 'pillar-card p-5 bg-red-50 border border-red-200 rounded-xl';
+                insQuestion.className = 'text-red-600 text-sm mt-2';
+                insQuestion.innerText = '"What policies do I need to prevent a total financial reset?"';
+            }
+
+            // Leverage-to-Funds ratio insight
+            const ratioBox = document.getElementById('ratioInsight');
+            if (funds > 0) {
+                const ratio = (leverage / funds).toFixed(1);
+                let ratioClass, ratioMsg;
+                if (ratio <= 2) {
+                    ratioClass = 'bg-green-50 border-green-200 text-green-900';
+                    ratioMsg = 'Your leverage-to-funds ratio is <strong>' + ratio + ':1</strong>. You appear to be building on a solid ownership foundation.';
+                } else if (ratio <= 5) {
+                    ratioClass = 'bg-yellow-50 border-yellow-200 text-yellow-900';
+                    ratioMsg = 'Your leverage-to-funds ratio is <strong>' + ratio + ':1</strong>. You are moderately leveraged\u2014ensure your insurance shield can absorb shocks.';
+                } else {
+                    ratioClass = 'bg-red-50 border-red-200 text-red-900';
+                    ratioMsg = 'Your leverage-to-funds ratio is <strong>' + ratio + ':1</strong>. You may be over-leveraged. Discuss de-risking strategies with your advisor.';
+                }
+                ratioBox.className = 'mb-6 p-5 rounded-xl border ' + ratioClass;
+                ratioBox.innerHTML = '<h4 class="font-bold text-sm uppercase tracking-widest mb-2">Pace Insight: Leverage-to-Funds Ratio</h4><p class="text-sm">' + ratioMsg + '</p>';
+            } else {
+                ratioBox.className = 'mb-6 p-5 rounded-xl border bg-slate-50 border-slate-200 text-slate-700';
+                ratioBox.innerHTML = '<h4 class="font-bold text-sm uppercase tracking-widest mb-2">Pace Insight</h4><p class="text-sm">No funds reported\u2014building an ownership base should be the first priority before adding leverage.</p>';
+            }
+
+            // Advisor checklist
+            const checklist = document.getElementById('advisorChecklist');
+            const items = [
+                'Evaluate if current <strong>Leverage</strong> ($' + leverage.toLocaleString() + ') supports the <strong>End Game</strong> timeline.',
+                'Determine if <strong>Funds</strong> ($' + funds.toLocaleString() + ' in equity) are sufficient to cover leveraged risks.',
+            ];
+            if (insuranceCount < 3) {
+                const gaps = [];
+                if (!hasHealth) gaps.push('Health & Life');
+                if (!hasAssets) gaps.push('Asset & Income Protection');
+                if (!hasEmergency) gaps.push('Emergency Fund');
+                items.push('Close <strong>Insurance</strong> gaps: ' + gaps.join(', ') + '.');
+            }
+            items.push('Confirm the overall roadmap is mathematically sound for: <strong>"' + (endGame || 'Not specified') + '"</strong>.');
+            checklist.innerHTML = items.map(i => '<li class="flex items-start"><span class="text-blue-400 mr-2 mt-0.5">\u25B8</span><span>' + i + '</span></li>').join('');
+
+            // Show result
+            document.querySelectorAll('.step').forEach(s => s.classList.add('hidden'));
+            document.getElementById('stepResult').classList.remove('hidden');
+            document.getElementById('mainProgress').style.width = '100%';
+
+            // Mark all labels as complete
+            for (const info of Object.values(stepLabels)) {
+                document.getElementById(info.label).className = 'text-slate-400 line-through';
+            }
+        }
+
+        // Allow Enter key to advance steps
+        document.querySelectorAll('input[type="text"], input[type="number"]').forEach(input => {
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    const btn = this.closest('.step').querySelector('button');
+                    if (btn) btn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
